@@ -32,16 +32,21 @@ def layer(im,x,bottom,h,side):
 Lg=layer(guy,GX,GB,GH,'r'); Lk=layer(kak,KX,KB,KH,'l')
 base=np.array(bg).astype(float)
 for L,dx in((Lg,26),(Lk,-20)):
-    s=nd.gaussian_filter(np.roll(np.array(L)[...,3]/255.,(18,dx),(0,1)),20)*.36
+    s=nd.gaussian_filter(nd.shift(np.array(L)[...,3]/255.,(18,dx),order=0),20)*.36
     base*=(1-s)[...,None]
 out=Image.fromarray(base.astype(np.uint8)).convert('RGBA')
-out=Image.alpha_composite(out,Lg); out=Image.alpha_composite(out,Lk)
+out=Image.alpha_composite(out,Lk)
 o=np.array(out).astype(float)
-ca=np.maximum(np.array(Lg)[...,3],np.array(Lk)[...,3])/255.
+ca=np.array(Lk)[...,3]/255.
 ps=nd.gaussian_filter(fa,14)*(1-fa)*ca*.45          # you cast shadow on them
 o[...,:3]*=(1-ps)[...,None]
 p=np.array(person).astype(float)
 o[...,:3]=o[...,:3]*(1-fa[...,None])+p*fa[...,None]
+ga=np.array(Lg)[...,3]/255.
+gs=nd.gaussian_filter(nd.shift(ga,(16,-22),order=0),16)*(1-ga)*fa*.5
+o[...,:3]*=(1-gs)[...,None]
+gl=np.array(Lg).astype(float)
+o[...,:3]=o[...,:3]*(1-ga[...,None])+gl[...,:3]*ga[...,None]
 yy,xx=np.mgrid[0:H,0:W]; v=1-.18*(((xx-W/2)/(W/1.2))**2+((yy-H/2.2)/(H/1.2))**2)
 o=o[...,:3]*v[...,None]+np.random.default_rng(1).normal(0,2.5,(H,W,1))
 Image.fromarray(np.clip(o,0,255).astype(np.uint8)).save('slide1.jpg',quality=97)
