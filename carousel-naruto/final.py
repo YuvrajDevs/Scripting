@@ -7,8 +7,8 @@ g=np.array(Image.open('guy.jpg').convert('RGB'))
 ag=np.array(Image.open('guy_cut.png'))[...,3]/255.; aa=np.array(Image.open('guy_a.png'))[...,3]/255.
 fill=nd.binary_erosion(nd.binary_fill_holes(nd.binary_closing(ag>0.3,iterations=4)),iterations=1)
 m=np.maximum(ag,fill*1.)*np.clip(aa*1.5,0,1)
-guy=Image.fromarray(np.dstack([g,(nd.gaussian_filter(m,.7)*255).astype(np.uint8)]),'RGBA').transpose(Image.FLIP_LEFT_RIGHT)
-kak=Image.open('kak_a.png').transpose(Image.FLIP_LEFT_RIGHT)
+guy=Image.fromarray(np.dstack([g,(nd.gaussian_filter(m,.7)*255).astype(np.uint8)]),'RGBA')
+kak=Image.open('kak_a.png')
 me=Image.open('me.jpg').convert('RGB'); mc=Image.open('me_cut.png')
 box=(0,248,480,848)
 # better upscale: 2-step lanczos + edge-preserving denoise + sharpen
@@ -29,7 +29,7 @@ def layer(im,x,bottom,h,side):
     rgb=np.clip(rgb*[1.04,.98,.9]*.94+[.03,.02,.01],0,1)
     im=Image.fromarray(np.dstack([rgb*255,a[...,3]]).astype(np.uint8),'RGBA').filter(ImageFilter.GaussianBlur(.6))
     L=Image.new('RGBA',(W,H),(0,0,0,0)); L.paste(im,(x,bottom-h)); return L
-Lg=layer(guy,GX,GB,GH,'l'); Lk=layer(kak,KX,KB,KH,'r')
+Lg=layer(guy,GX,GB,GH,'r'); Lk=layer(kak,KX,KB,KH,'l')
 base=np.array(bg).astype(float)
 for L,dx in((Lg,26),(Lk,-20)):
     s=nd.gaussian_filter(np.roll(np.array(L)[...,3]/255.,(18,dx),(0,1)),20)*.36
